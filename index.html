@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>কম্পিউটার</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #f1f8e9);
+      margin: 0;
+      padding: 20px;
+      font-size: 20px;
+    }
+
+    .quiz-box {
+      max-width: 800px;
+      background: #fff;
+      margin: auto;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    h2 {
+      color: #00796b;
+      text-align: center;
+      font-size: 32px;
+    }
+
+    .question {
+      font-size: 26px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .options button {
+      display: block;
+      margin: 6px 0;
+      padding: 18px;
+      background-color: #4caf50;
+      color: black;
+      border: none;
+      border-radius: 10px;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 22px;
+    }
+
+    .options button:hover {
+      background-color: #388e3c;
+    }
+
+    #nextBtn, #submitBtn {
+      margin-top: 15px;
+      padding: 12px 24px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+      font-size: 20px;
+    }
+
+    #timer {
+      font-weight: bold;
+      color: #d32f2f;
+      text-align: right;
+      font-size: 22px;
+    }
+
+    #result {
+      font-size: 22px;
+      margin-top: 30px;
+    }
+
+    .single-question {
+      margin-bottom: 30px;
+      padding-bottom: 40px;
+    }
+
+    .correct {
+      background-color: #4caf50 !important;
+    }
+
+    .wrong {
+      background-color: #f44336 !important;
+    }
+
+    .answered-mark {
+      color: #00796b;
+      font-size: 18px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <h2>কম্পিউটার</h2>
+    <div id="timer">সময়: ৩০:০০</div>
+    <div id="questionText"></div>
+    <div id="optionsBox"></div>
+    <button id="nextBtn">পরবর্তী পেইজ</button>
+    <button id="submitBtn">Submit</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const quiz =[
+{"q": "সম্প্রতি ইসরায়েল ইরানে হামলা চালায় কবে?", "o": ["১৬ জুন, ২০২৫", "১৩ জুন, ২০২৫", "১২ এপ্রিল, ২০২৫", "৭ এপ্রিল, ২০২৫"], "a": "১৩ জুন, ২০২৫"},
+  {"q": "ইরানে ইসরায়েলের হামলার নাম কী?", "o": ["অপারেশন মিডনাইট হ্যামার", "অপারেশন আয়রন সোর্ড", "অপারেশন রাইজিং লায়ন", "অপারেশন বুনিয়ানুন মারসুস"], "a": "অপারেশন রাইজিং লায়ন"},
+  {"q": "ইসরায়েলে ইরানের হামলার নাম কী?", "o": ["ট্রু প্রমিজ থ্রি", "আল আকসা ফ্লাড", "অপারেশন আয়রন সোর্ড", "অপারেশন রেড লাইন"], "a": "ট্রু প্রমিজ থ্রি"},
+  {"q": "ইরান ইসরায়েলে প্রথমবার হাইপারসনিক ক্ষেপণাস্ত্র ‘ফাত্তাহ’ কবে নিক্ষেপ করে?", "o": ["১৮ জানুয়ারি, ২০২৫", "১৬ জুন, ২০২৫", "৭ এপ্রিল, ২০২৫", "১৩ জুন, ২০২৫"], "a": "১৬ জুন, ২০২৫"},
+  {"q": "ইরানে যুক্তরাষ্ট্র পরিচালিত তিনটি পারমাণবিক স্থাপনায় হামলার নাম কী?", "o": ["অপারেশন রাইজিং লায়ন", "অপারেশন মিডনাইট হ্যামার", "অপারেশন বুনিয়ানুন মারসুস", "অপারেশন আয়রন সোর্ড"], "a": "অপারেশন মিডনাইট হ্যামার"},
+  {"q": "যুক্তরাষ্ট্র ইরানের পারমাণবিক স্থাপনায় কোন বিমান দিয়ে হামলা চালায়?", "o": ["বি-২ স্টিলথ বোমারু", "এফ-৩৫", "এফ-১৬", "এফ-২২"], "a": "বি-২ স্টিলথ বোমারু"},
+  {"q": "ইরান-ইসরায়েল যুদ্ধবিরতিতে মধ্যস্থতা করেন কে?", "o": ["আয়াতুল্লাহ খামেনী", "ডোনাল্ড ট্রাম্প", "বাইডেন", "কাতারের আমির"], "a": "ডোনাল্ড ট্রাম্প"},
+  {"q": "ডোনাল্ড ট্রাম্প এই যুদ্ধকে কী নামে অভিহিত করেন?", "o": ["দ্য টুয়েলভ ডে ওয়ার", "আল আকসা ফ্লাড", "অপারেশন আয়রন সোর্ড", "অপারেশন বুনিয়ানুন মারসুস"], "a": "দ্য টুয়েলভ ডে ওয়ার"},
+  {"q": "ইরানের কোন পারমাণবিক স্থাপনা বন্দর আব্বাসে অবস্থিত?", "o": ["ফোর্ডো", "নাতাজ", "বন্দর আব্বাস", "ইস্পাহান"], "a": "বন্দর আব্বাস"},
+  {"q": "ইসরায়েলের গোয়েন্দা সংস্থার নাম কী?", "o": ["সাভাক", "ভিভাক", "মোসাদ, আমান", "আইআরজিসি"], "a": "মোসাদ, আমান"},
+  {"q": "ইসরায়েলের আকাশ প্রতিরক্ষা ব্যবস্থা আয়রন ডোম ছাড়াও কী?", "o": ["অ্যারো ডিফেন্স", "ডেভিড’স ক্লিং", "THAAD", "সবগুলো"], "a": "সবগুলো"},
+  {"q": "ইসরায়েলের প্রতিরক্ষা বাহিনীর নাম কী?", "o": ["IRGC", "IDF", "হামাস", "আইআরজিসি"], "a": "IDF"},
+  {"q": "ইরানের প্রাচীন গোয়েন্দা সংস্থার নাম কী?", "o": ["ভিভাক", "সাভাক", "আইআরজিসি", "মোসাদ"], "a": "সাভাক"},
+  {"q": "ইরানের প্রধান বিপ্লবী বাহিনী কোনটি?", "o": ["IDF", "IRGC", "নুখবা ফোর্স", "সাভাক"], "a": "IRGC"},
+  {"q": "ইরানের সর্বোচ্চ ধর্মীয় নেতা কে?", "o": ["আয়াতুল্লাহ আলী খামেনী", "মেজর জেনারেল হাতেমি", "ডোনাল্ড ট্রাম্প", "কাতারের আমির"], "a": "আয়াতুল্লাহ আলী খামেনী"},
+  {"q": "ইরানের সেনাপ্রধানের নাম কী?", "o": ["মেজর জেনারেল আমির হাতেমি", "আয়াতুল্লাহ খামেনী", "মোহাম্মদ আলি জাফারি", "কাসেম সোলেইমানি"], "a": "মেজর জেনারেল আমির হাতেমি"},
+  {"q": "ইরানের পবিত্র শহর কোনটি?", "o": ["বাগদাদ", "তেহরান", "কোম", "ইস্পাহান"], "a": "কোম"},
+  {"q": "‘তাকতান সীমান্ত’ কার মধ্যে?", "o": ["পাকিস্তান-ইরান", "ভারত-পাকিস্তান", "ইরান-ইরাক", "ইরান-আফগানিস্তান"], "a": "পাকিস্তান-ইরান"},
+  {"q": "অত্যাধুনিক ‘হেলফায়ার’ ক্ষেপণাস্ত্র কোন দেশের তৈরি?", "o": ["ইরান", "ইসরায়েল", "যুক্তরাষ্ট্র", "রাশিয়া"], "a": "যুক্তরাষ্ট্র"},
+  {"q": "যুক্তরাষ্ট্রের সবচেয়ে বড় সামরিক ঘাঁটি কোথায়?", "o": ["কাতার", "ইরাক", "কুয়েত", "সিরিয়া"], "a": "কাতার"},
+  {"q": "পৃথিবীর সবচেয়ে বড় বোমা কোনটি?", "o": ["GBU-57 বাংকার বাস্টার", "তসার বোমা", "হেলফায়ার", "ফাত্তাহ"], "a": "GBU-57 বাংকার বাস্টার"},
+  {"q": "মধ্যপ্রাচ্যে যুক্তরাষ্ট্রের কতটি সামরিক ঘাঁটি রয়েছে?", "o": ["১৯টি", "১৫টি", "২৫টি", "১০টি"], "a": "১৯টি"},
+  {"q": "ভারতের বিরুদ্ধে পাকিস্তানের সামরিক অভিযানের নাম কী?", "o": ["অপারেশন আয়রন সোর্ড", "অপারেশন বুনিয়ানুন মারসুস", "অপারেশন মিডনাইট হ্যামার", "অপারেশন রাইজিং লায়ন"], "a": "অপারেশন বুনিয়ানুন মারসুস"},
+  {"q": "‘পৃথিবীর ভূ-স্বর্গ’ বলা হয় কাকে?", "o": ["কাশ্মীর", "পেহেলগাম", "কোম", "ঢাকা"], "a": "কাশ্মীর"},
+  {"q": "ভারতের সুইজারল্যান্ড বলা হয় কাকে?", "o": ["কাশ্মীর", "পেহেলগাম", "লাদাখ", "শিমলা"], "a": "পেহেলগাম"},
+  {"q": "হামাসের রকেট হামলার নাম কী?", "o": ["অপারেশন আয়রন সোর্ড", "আল আকসা ফ্লাড", "নুখবা ফোর্স", "রাইজিং লায়ন"], "a": "আল আকসা ফ্লাড"},
+  {"q": "ইসরায়েল গাজায় সর্বাত্মক যুদ্ধ শুরু করে কোন নামে?", "o": ["অপারেশন মিডনাইট হ্যামার", "অপারেশন আয়রন সোর্ড", "অপারেশন রাইজিং লায়ন", "অপারেশন বুনিয়ানুন মারসুস"], "a": "অপারেশন আয়রন সোর্ড"},
+  {"q": "গাজায় ইসরায়েলের কর্মকাণ্ডকে গণহত্যা আখ্যা দিয়ে ICJ-তে মামলা করে কে?", "o": ["দক্ষিণ আফ্রিকা", "বাংলাদেশ", "মিসর", "কাতার"], "a": "দক্ষিণ আফ্রিকা"},
+  {"q": "ইসরায়েলে হামাসের বিশেষ শাখা কোনটি?", "o": ["নুখবা ফোর্স", "IRGC", "ভিভাক", "সাভাক"], "a": "নুখবা ফোর্স"},
+  {"q": "‘আল নুখবা’ শব্দের অর্থ কী?", "o": ["অভিজাত", "সাহসী", "বিশেষ", "যোদ্ধা"], "a": "অভিজাত"},
+  {"q": "মিশর ও গাজার একমাত্র সীমান্ত পারাপার পয়েন্ট কোনটি?", "o": ["রাফাহ ক্রসিং", "তাকতান", "ইলাত", "কোম"], "a": "রাফাহ ক্রসিং"},
+  {"q": "ইয়েমেনের ‘হোদেইদাহ বন্দর’ থেকে ইসরায়েলের কোন বন্দরে হামলা হয়?", "o": ["ইলাত বন্দর", "গাজা বন্দর", "তেলআবিব", "আশদোদ"], "a": "ইলাত বন্দর"},
+  {"q": "গাজা ভূখণ্ড কোথায় অবস্থিত?", "o": ["ভূমধ্যসাগরের পূর্ব তীরে", "আকাবা উপসাগর", "রেড সি", "পারস্য উপসাগর"], "a": "ভূমধ্যসাগরের পূর্ব তীরে"},
+  {"q": "স্বশাসিত গাজায় কোন মুদ্রা প্রচলিত?", "o": ["নিউ শেকেল", "দিনার", "রিয়াল", "টাকা"], "a": "নিউ শেকেল"},
+  {"q": "ফিলিস্তিনকে জাতিসংঘ পূর্ণ সদস্যপদ দেওয়ার প্রস্তাব কবে পাস হয়?", "o": ["১০ মে, ২০২৪", "১৮ জানুয়ারি, ২০২৫", "১৯ জানুয়ারি, ২০২৫", "৭ এপ্রিল, ২০২৫"], "a": "১০ মে, ২০২৪"},
+  {"q": "গাজা যুদ্ধ বন্ধে নেদারল্যান্ডসে হওয়া আন্দোলনের নাম কী?", "o": ["রেড লাইন", "গ্লোবাল স্ট্রাইক ফর গাজা", "নো কিংসডে", "মার্চ ফর গাজা"], "a": "রেড লাইন"},
+  {"q": "আমেরিকা মহাদেশের কোন দেশ প্রথম ফিলিস্তিনে রাষ্ট্রদূত নিয়োগ দেয়?", "o": ["কলম্বিয়া", "আর্জেন্টিনা", "ব্রাজিল", "চিলি"], "a": "কলম্বিয়া"},
+  {"q": "হামাস-ইসরায়েলের যুদ্ধবিরতি চুক্তি কবে স্বাক্ষরিত হয়?", "o": ["১৮ জানুয়ারি, ২০২৫", "১৯ জানুয়ারি, ২০২৫", "৭ এপ্রিল, ২০২৫", "১২ এপ্রিল, ২০২৫"], "a": "১৮ জানুয়ারি, ২০২৫"},
+  {"q": "হামাস-ইসরায়েলের যুদ্ধবিরতি কার্যকর হয় কবে?", "o": ["১৯ জানুয়ারি, ২০২৫", "১৮ জানুয়ারি, ২০২৫", "৭ এপ্রিল, ২০২৫", "১২ এপ্রিল, ২০২৫"], "a": "১৯ জানুয়ারি, ২০২৫"},
+  {"q": "হামাস-ইসরায়েল যুদ্ধবিরতির মধ্যস্থতাকারী দেশ কোনগুলো?", "o": ["মিসর, কাতার, যুক্তরাষ্ট্র", "সৌদি, ইরান, লেবানন", "রাশিয়া, চীন, ভারত", "বাংলাদেশ, পাকিস্তান, তুরস্ক"], "a": "মিসর, কাতার, যুক্তরাষ্ট্র"},
+  {"q": "ইসরায়েল যুদ্ধবিরতি চুক্তি ভঙ্গ করে পুনরায় গাজায় হামলা শুরু করে কবে?", "o": ["১৮ মার্চ, ২০২৫", "১২ এপ্রিল, ২০২৫", "৭ এপ্রিল, ২০২৫", "১০ মে, ২০২৪"], "a": "১৮ মার্চ, ২০২৫"},
+  {"q": "বিশ্বব্যাপী ‘গ্লোবাল স্ট্রাইক ফর গাজা’ কবে পালিত হয়?", "o": ["৭ এপ্রিল, ২০২৫", "১২ এপ্রিল, ২০২৫", "১৮ মার্চ, ২০২৫", "১০ মে, ২০২৪"], "a": "৭ এপ্রিল, ২০২৫"},
+  {"q": "বিশ্বব্যাপী ‘নো ওয়ার্ক নো ক্লাস’ আন্দোলন কবে পালিত হয়?", "o": ["৭ এপ্রিল, ২০২৫", "১২ এপ্রিল, ২০২৫", "১৮ মার্চ, ২০২৫", "১৯ জানুয়ারি, ২০২৫"], "a": "৭ এপ্রিল, ২০২৫"},
+  {"q": "ঢাকায় ‘মার্চ ফর গাজা’ কবে পালিত হয়?", "o": ["১২ এপ্রিল, ২০২৫", "৭ এপ্রিল, ২০২৫", "১৮ মার্চ, ২০২৫", "১৯ জানুয়ারি, ২০২৫"], "a": "১২ এপ্রিল, ২০২৫"},
+  {"q": "জুলাই গণঅভ্যুত্থানে অংশ নেওয়া কোন নারী মার্কিন সম্মাননা প্রত্যাখ্যান করেন?", "o": ["উমামা ফাতেমা", "মালালা", "আয়াতুল্লাহ খামেনী", "নাদিয়া মুরাদ"], "a": "উমামা ফাতেমা"}
+];
+
+    let page = 0;
+    const questionsPerPage = 50;
+    const userAnswers = [];
+    const correctAnswers = [];
+
+    const qText = document.getElementById('questionText');
+    const oBox = document.getElementById('optionsBox');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const timerDiv = document.getElementById('timer');
+
+    let totalTime = 1800;
+    const totalTimer = setInterval(() => {
+      totalTime--;
+      const minutes = Math.floor(totalTime / 60);
+      const seconds = totalTime % 60;
+      timerDiv.innerText = `সময়: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+      if (totalTime <= 0) {
+        clearInterval(totalTimer);
+        showFinalResult();
+      }
+    }, 1000);
+
+    let currentSelections = [];
+
+    function showPage() {
+      qText.innerHTML = "";
+      oBox.innerHTML = "";
+      currentSelections = [];
+
+      const start = page * questionsPerPage;
+      const end = Math.min(start + questionsPerPage, quiz.length);
+
+      for (let i = start; i < end; i++) {
+        const q = quiz[i];
+        const shuffled = [...q.o].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.classList.add('single-question');
+        qDiv.innerHTML = `<div class="question">${i + 1}. ${q.q}</div>`;
+
+        const optDiv = document.createElement('div');
+        optDiv.classList.add('options');
+
+        shuffled.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.innerText = opt;
+          btn.onclick = () => {
+            currentSelections[i - start] = opt;
+            Array.from(optDiv.children).forEach(b => {
+              b.disabled = true;
+              if (b.innerText === q.a) b.classList.add("correct");
+              else if (b.innerText === opt) b.classList.add("wrong");
+            });
+
+            const answered = document.createElement("div");
+            answered.className = "answered-mark";
+            answered.innerText = "✔ উত্তর দেওয়া হয়েছে";
+            qDiv.appendChild(answered);
+          };
+          optDiv.appendChild(btn);
+        });
+
+        qDiv.appendChild(optDiv);
+        qText.appendChild(qDiv);
+      }
+
+      if ((page + 1) * questionsPerPage >= quiz.length) {
+        nextBtn.style.display = "none";
+        submitBtn.style.display = "inline";
+      } else {
+        nextBtn.style.display = "inline";
+        submitBtn.style.display = "none";
+      }
+    }
+
+    function handleNext() {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+        correctAnswers[start + i] = quiz[start + i].a;
+      }
+      page++;
+      showPage();
+    }
+
+    function showFinalResult() {
+      qText.innerHTML = '';
+      oBox.innerHTML = '';
+      nextBtn.style.display = "none";
+      submitBtn.style.display = "none";
+      timerDiv.style.display = "none";
+
+      let score = 0;
+      let summary = "<h3>ফলাফল</h3><ul>";
+      quiz.forEach((q, i) => {
+        const userAns = userAnswers[i];
+        const correct = q.a;
+        const isCorrect = userAns === correct;
+        if (isCorrect) score++;
+        summary += `<li>${i + 1}. ${q.q}<br>
+          আপনার উত্তর: <span style="color:${isCorrect ? 'green' : 'red'}">${userAns || 'উত্তর দেননি'}</span><br>
+          সঠিক উত্তর: <strong>${correct}</strong>
+          </li><br>`;
+      });
+      summary += "</ul>";
+
+      let level = score >= 20 ? "Advanced"
+                : score >= 12 ? "Intermediate"
+                : "Basic";
+
+      result.innerHTML = `আপনার স্কোর: <strong>${score}/${quiz.length}</strong><br>লেভেল: <strong>${level}</strong><br><br>${summary}`;
+    }
+
+    nextBtn.onclick = handleNext;
+
+    submitBtn.onclick = () => {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+        correctAnswers[start + i] = quiz[start + i].a;
+      }
+      clearInterval(totalTimer);
+      showFinalResult();
+    };
+
+    showPage();
+  </script>
+</body>
+</html>
